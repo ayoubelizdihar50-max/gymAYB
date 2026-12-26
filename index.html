@@ -1,1 +1,132 @@
-<!DOCTYPE html>.
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>gymAYB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101510;color:white;font-family:Arial,sans-serif}
+header{background:#17251a;padding:25px 20px;text-align:center;border-bottom:2px solid #65d879}
+h1{color:#65d879;margin:0;font-size:32px}
+header p{color:#bbb;margin-bottom:0}
+nav{display:flex;justify-content:center;gap:8px;padding:15px}
+button{background:#26372a;color:white;border:1px solid #65d879;border-radius:9px;padding:12px;cursor:pointer}
+button.active,.mainbtn{background:#65d879;color:#101510;font-weight:bold}
+main{padding:15px;max-width:600px;margin:auto}
+section{display:none}
+section.active{display:block}
+.card{background:#1b261e;padding:18px;border-radius:14px;margin:12px 0}
+input{width:100%;padding:13px;margin:7px 0;background:#101510;border:1px solid #536957;border-radius:8px;color:white}
+h2{color:#65d879}
+.big{font-size:30px;font-weight:bold;color:#65d879}
+.small{color:#aaa}
+.entry{border-bottom:1px solid #405344;padding:12px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>gymAYB</h1>
+<p>ENTRENA · PROGRESA · SUPÉRATE</p>
+</header>
+
+<nav>
+<button class="active" onclick="show('home',this)">Inicio</button>
+<button onclick="show('train',this)">Entrenar</button>
+<button onclick="show('progress',this)">Progreso</button>
+</nav>
+
+<main>
+<section id="home" class="active">
+<div class="card">
+<h2>Bienvenido a gymAYB</h2>
+<p>Tu entrenamiento, tus progresos y tus objetivos en un solo lugar.</p>
+<p class="small">La constancia marca la diferencia.</p>
+</div>
+<div class="card">
+<h2>Mis estadísticas</h2>
+<p>Entrenamientos guardados</p>
+<div class="big" id="total">0</div>
+</div>
+</section>
+
+<section id="train">
+<div class="card">
+<h2>Registrar ejercicio</h2>
+<input id="exercise" placeholder="Nombre del ejercicio">
+<input id="sets" type="number" placeholder="Series">
+<input id="reps" type="number" placeholder="Repeticiones">
+<input id="weight" type="number" placeholder="Peso en kg">
+<button class="mainbtn" onclick="save()">Guardar entrenamiento</button>
+</div>
+<div class="card">
+<h2>Mis ejercicios</h2>
+<div id="entries">Todavía no hay ejercicios guardados.</div>
+</div>
+</section>
+
+<section id="progress">
+<div class="card">
+<h2>Mi progreso</h2>
+<p>Ejercicios registrados:</p>
+<div class="big" id="total2">0</div>
+<p class="small">Registra tus entrenamientos para llevar un seguimiento.</p>
+</div>
+</section>
+</main>
+
+<script>
+let workouts=JSON.parse(localStorage.getItem('gymAYB'))||[];
+
+function show(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+
+function save(){
+let name=document.getElementById('exercise').value.trim();
+let sets=document.getElementById('sets').value;
+let reps=document.getElementById('reps').value;
+let weight=document.getElementById('weight').value;
+
+if(!name||!sets||!reps){
+alert('Rellena el ejercicio, las series y las repeticiones.');
+return;
+}
+
+workouts.unshift({name,sets,reps,weight:weight||0,date:new Date().toLocaleDateString('es-ES')});
+localStorage.setItem('gymAYB',JSON.stringify(workouts));
+
+document.getElementById('exercise').value='';
+document.getElementById('sets').value='';
+document.getElementById('reps').value='';
+document.getElementById('weight').value='';
+render();
+alert('¡Entrenamiento guardado!');
+}
+
+function render(){
+document.getElementById('total').textContent=workouts.length;
+document.getElementById('total2').textContent=workouts.length;
+let area=document.getElementById('entries');
+if(workouts.length===0){
+area.textContent='Todavía no hay ejercicios guardados.';
+return;
+}
+area.innerHTML=workouts.map(w=>`
+<div class="entry">
+<strong>${escapeText(w.name)}</strong>
+<p>${w.sets} series · ${w.reps} repeticiones · ${w.weight} kg</p>
+<small class="small">${w.date}</small>
+</div>`).join('');
+}
+
+function escapeText(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+render();
+</script>
+</body>
+</html>
